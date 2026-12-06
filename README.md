@@ -113,6 +113,11 @@ kayıt oluşturmaz. `ConsentStore` hata verirse kullanıcıya kısa bir uyarı
 gösterilir, hiçbir şey kaydedilmez ve hata `FlutterError.reportError` ile
 loglarınıza düşer.
 
+**Erişilebilirlik:** iki ekran da otomatik testlerle 320 piksel genişliğindeki
+bir telefonda 2 kata kadar büyütülmüş yazıyla, açık ve koyu temada denenir;
+Flutter'ın dokunma alanı, etiket ve yazı kontrastı kurallarına uyar. Ekran
+okuyucu her anahtarı amacın adıyla okur.
+
 Çalışan örnek: [`example/lib/main.dart`](example/lib/main.dart).
 
 ## SSS

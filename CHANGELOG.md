@@ -30,5 +30,7 @@
 - README (TR/EN) ve örnek metindeki uyarı netleştirildi: içerik yalnızca
   örnektir; metinler bir avukata ya da yetkili bir uzmana danışılarak
   hazırlanmalıdır.
+- Erişilebilirlik testleri: küçük telefonda 1×, 1,5× ve 2× yazı boyutu, açık
+  ve koyu tema, dokunma alanı, etiket ve kontrast kuralları.
 - İngilizce belgeler: `README.en.md`, README ve `CONTRIBUTING.md` başında
   İngilizce özet, iki dilli issue şablonları.

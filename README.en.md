@@ -117,6 +117,11 @@ on Turkish devices, English everywhere else. Pass `strings: KvkkStrings.tr`
 If the `ConsentStore` fails, the user sees a short message, nothing is
 recorded, and the error reaches your logs through `FlutterError.reportError`.
 
+**Accessibility:** both screens are tested automatically on a 320-pixel-wide
+phone with text scaled up to 2x, in light and dark themes, and against
+Flutter's tap target, labelling and text contrast guidelines. Screen readers
+announce each switch with its purpose.
+
 Working example: [`example/lib/main.dart`](example/lib/main.dart).
 
 ## FAQ

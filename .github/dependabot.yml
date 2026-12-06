@@ -1,0 +1,17 @@
+# Keeps GitHub Actions and Dart/Flutter dev dependencies up to date.
+# The package itself has no third-party dependencies (see AGENTS.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: deps
