@@ -42,7 +42,10 @@ Under KVKK, informing users and obtaining explicit consent are two different
 things: the user is informed first, while explicit consent is defined as
 consent on a specific matter, based on information and given with free will
 (Article 3 of the Law). That means consent has to be asked per purpose, and
-refusing has to be possible. The Personal Data Protection Board's
+refusing has to be possible. The Authority's
+[Açık Rıza](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/e3c6aa10-9de4-46f8-9b51-71bcf07c09b5.pdf) (Explicit Consent) publication (in Turkish) also says that
+explicit consent must be asked separately for each purpose and cannot be made
+a precondition for a product or service. The Personal Data Protection Board's
 [principle decision 2026/347](https://www.kvkk.gov.tr/Icerik/8710/veri-sorumlulari-tarafindan-acik-riza-ve-aydinlatma-metinlerinin-ayri-ayri-duzenlenmesi-gerektigi-hakkinda-kisisel-verileri-koruma-kurulunun-18-02-2026-tarihli-ve-2026-347-sayili-ilke-kararina-iliskin-kamuoyu-duyurusu)
 (in Turkish) also states that the privacy notice and the explicit consent text
 must be prepared separately. Many apps still squeeze this into a single "I
@@ -53,7 +56,7 @@ keeps the two steps apart.
 
 ```yaml
 dependencies:
-  kvkk_consent: ^0.1.0
+  kvkk_consent: ^0.2.0
 ```
 
 or:
@@ -116,6 +119,13 @@ on Turkish devices, English everywhere else. Pass `strings: KvkkStrings.tr`
 **While saving:** buttons are disabled, so a double tap never records twice.
 If the `ConsentStore` fails, the user sees a short message, nothing is
 recorded, and the error reaches your logs through `FlutterError.reportError`.
+Changes made in quick succession (for example two switches toggled in a
+settings screen) are saved in order; one never overwrites the other.
+
+**If loading fails:** when the `ConsentStore` cannot be read (for example the
+stored data is corrupted), `KvkkGate` shows a short message and a "Try again"
+button. Nothing is saved until a load succeeds, so existing records are never
+overwritten. The error is available as `kvkk.loadError` and reaches your logs.
 
 **Accessibility:** both screens are tested automatically on a 320-pixel-wide
 phone with text scaled up to 2x, in light and dark themes, and against
@@ -159,6 +169,26 @@ assessing compliance is up to you.
 The package never sends any data by itself. Either implement your own
 `ConsentStore` and send the records in `save`, or send the output of
 `kvkk.exportJson()` yourself.
+
+**How do I prove that I obtained consent?**
+According to the Authority's [Açık Rıza](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/e3c6aa10-9de4-46f8-9b51-71bcf07c09b5.pdf) publication (in Turkish), the
+burden of proving that explicit consent was obtained lawfully lies with the
+data controller. The package records every decision with its text version and
+time, but a version label alone does not show which text the user saw. Keep
+the texts of every `noticeVersion` and `consentVersion` (for example in your
+Git history or on your server). Records kept only on the device are lost when
+the app is deleted; consider sending them to your own server too. Decide how
+to keep them with your lawyer.
+
+**What happens to consent records if a user asks for their data to be deleted?**
+The package never deletes records by itself; they stay in your `ConsentStore`.
+Consent records are personal data too: Article 7 of KVKK requires personal
+data to be erased, destroyed or anonymised, ex officio or at the data
+subject's request, once the reasons for processing it no longer exist. The
+procedure is set out in the
+[regulation on erasure, destruction or anonymisation](https://www.kvkk.gov.tr/Icerik/5441/KISISEL-VERILERIN-SILINMESI-YOK-EDILMESI-VEYA-ANONIM-HALE-GETIRILMESI-HAKKINDA-YONETMELIK) (in Turkish).
+Decide with your lawyer how long to keep records as proof and when to delete
+them.
 
 **What happens when I change the privacy notice?**
 Bump `noticeVersion` (or `consentVersion` for the consent texts). Records made

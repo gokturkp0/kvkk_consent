@@ -1,3 +1,20 @@
+## 0.2.0
+
+- Düzeltme: art arda yapılan değişiklikler (örneğin iki `setConsent` çağrısı)
+  artık sırayla kaydediliyor. Önceden ikinci kayıt ilkini ezebiliyor ve bir
+  kayıt kaybolabiliyordu.
+- Düzeltme: `ConsentStore` okunamazsa `KvkkGate` artık sonsuza kadar
+  yükleniyor göstermiyor; uyarı ve "Tekrar dene" düğmesi çıkıyor. Yükleme
+  başarılı olana kadar hiçbir şey kaydedilmez, böylece bozuk ya da
+  okunamayan verinin üzerine boş geçmiş yazılmaz.
+- Yeni: `KvkkConsentController.loadError`. `load()` artık store hatasında
+  istisna fırlatmıyor; hatayı `loadError`'a yazıp `FlutterError.reportError`
+  ile raporluyor.
+- Kırıcı değişiklik: `KvkkStrings`'e `loadError` ve `retry` alanları eklendi;
+  kendi `KvkkStrings` örneğini oluşturanlar bu iki alanı da doldurmalı.
+- README (TR/EN): Kurum'un "Açık Rıza" yayınına dayanan kaynak; "Rıza aldığımı
+  nasıl ispatlarım?" ve "Kullanıcı verilerinin silinmesini isterse?" SSS'leri.
+
 ## 0.1.0
 
 - İlk sürüm: aydınlatma ekranı, amaç bazlı açık rıza ekranı, `KvkkGate`,

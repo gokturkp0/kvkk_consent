@@ -18,6 +18,8 @@ class KvkkStrings {
     required this.rejectAll,
     required this.saveChoices,
     required this.saveError,
+    required this.loadError,
+    required this.retry,
   });
 
   /// Turkish labels.
@@ -33,6 +35,8 @@ class KvkkStrings {
     rejectAll: 'Tümünü reddet',
     saveChoices: 'Seçimlerimi kaydet',
     saveError: 'Tercihiniz kaydedilemedi. Lütfen tekrar deneyin.',
+    loadError: 'Gizlilik tercihleriniz yüklenemedi.',
+    retry: 'Tekrar dene',
   );
 
   /// English labels.
@@ -47,6 +51,8 @@ class KvkkStrings {
     rejectAll: 'Reject all',
     saveChoices: 'Save my choices',
     saveError: 'Your choice could not be saved. Please try again.',
+    loadError: 'Your privacy choices could not be loaded.',
+    retry: 'Try again',
   );
 
   /// Labels for [locale]: Turkish for `tr`, English for everything else.
@@ -87,4 +93,10 @@ class KvkkStrings {
 
   /// Shown in a snack bar when the `ConsentStore` fails to save.
   final String saveError;
+
+  /// Shown by `KvkkGate` when the `ConsentStore` fails to load.
+  final String loadError;
+
+  /// Button under [loadError] that loads again.
+  final String retry;
 }

@@ -42,6 +42,9 @@ KVKK'da aydınlatma ile açık rıza ayrı şeylerdir: kullanıcı önce
 bilgilendirilir, açık rıza ise Kanun'un 3. maddesindeki tanımıyla "belirli bir
 konuya ilişkin, bilgilendirilmeye dayanan ve özgür iradeyle açıklanan rıza"dır.
 Bu yüzden rıza her amaç için ayrı alınmalı ve reddetmek mümkün olmalıdır.
+Kurum'un [Açık Rıza](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/e3c6aa10-9de4-46f8-9b51-71bcf07c09b5.pdf) yayını da her amaç için ayrı açık rıza alınması
+gerektiğini ve açık rızanın bir ürün ya da hizmetin ön şartı yapılamayacağını
+belirtir.
 Kişisel Verileri Koruma Kurulu'nun
 [2026/347 sayılı ilke kararı](https://www.kvkk.gov.tr/Icerik/8710/veri-sorumlulari-tarafindan-acik-riza-ve-aydinlatma-metinlerinin-ayri-ayri-duzenlenmesi-gerektigi-hakkinda-kisisel-verileri-koruma-kurulunun-18-02-2026-tarihli-ve-2026-347-sayili-ilke-kararina-iliskin-kamuoyu-duyurusu)
 da aydınlatma metni ile açık rıza metninin ayrı hazırlanması gerektiğini
@@ -52,7 +55,7 @@ kutusuyla geçiştirir; bu paket iki adımı ayrı tutan hazır bir akış sunar
 
 ```yaml
 dependencies:
-  kvkk_consent: ^0.1.0
+  kvkk_consent: ^0.2.0
 ```
 
 ya da:
@@ -111,7 +114,13 @@ kendi dil ayarını kullanmak için `strings: KvkkStrings.tr` (veya `.en`) verin
 **Kayıt sırasında:** düğmeler devre dışı kalır, bu yüzden çift dokunma çift
 kayıt oluşturmaz. `ConsentStore` hata verirse kullanıcıya kısa bir uyarı
 gösterilir, hiçbir şey kaydedilmez ve hata `FlutterError.reportError` ile
-loglarınıza düşer.
+loglarınıza düşer. Art arda yapılan değişiklikler (örneğin ayarlarda iki
+anahtarın hızlıca değiştirilmesi) sırayla kaydedilir; biri diğerini ezmez.
+
+**Yükleme hatası:** `ConsentStore` okunamazsa (örneğin kayıtlı veri bozuksa)
+`KvkkGate` kısa bir uyarı ve "Tekrar dene" düğmesi gösterir. Yükleme başarılı
+olana kadar hiçbir değişiklik kaydedilmez, böylece eski kayıtların üzerine
+yazılmaz. Hata `kvkk.loadError` ile okunabilir ve loglarınıza düşer.
 
 **Erişilebilirlik:** iki ekran da otomatik testlerle 320 piksel genişliğindeki
 bir telefonda 2 kata kadar büyütülmüş yazıyla, açık ve koyu temada denenir;
@@ -155,6 +164,25 @@ değerlendirmesi size aittir.
 Paket hiçbir veriyi kendisi göndermez. İki yol var: kendi `ConsentStore`
 uygulamanızı yazıp `save` içinde sunucunuza gönderin ya da
 `kvkk.exportJson()` çıktısını kendiniz iletin.
+
+**Rıza aldığımı nasıl ispatlarım?**
+Kurum'un [Açık Rıza](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/e3c6aa10-9de4-46f8-9b51-71bcf07c09b5.pdf) yayınına göre Kanun'a uygun açık rıza alındığını
+ispat yükümlülüğü veri sorumlusuna aittir. Paket her kararı metin sürümü ve
+zamanıyla kaydeder; ancak sürüm etiketi tek başına kullanıcının hangi metni
+gördüğünü göstermez. Bu yüzden her `noticeVersion` ve `consentVersion` değerine
+ait metinleri (örneğin Git geçmişinde ya da sunucunuzda) saklayın. Kayıtlar
+yalnızca cihazda tutuluyorsa uygulama silinince kaybolur; kayıtları kendi
+sunucunuza da göndermeyi düşünün. Nasıl saklayacağınızı avukatınızla
+belirleyin.
+
+**Kullanıcı verilerinin silinmesini isterse rıza kayıtları ne olur?**
+Paket hiçbir kaydı kendisi silmez; kayıtlar sizin `ConsentStore`'unuzda durur.
+Rıza kayıtları da kişisel veridir: KVKK'nın 7. maddesi, işlenmesini gerektiren
+sebepler ortadan kalkınca kişisel verilerin resen ya da ilgili kişinin talebi
+üzerine silinmesini, yok edilmesini veya anonim hâle getirilmesini öngörür.
+Usuller [Kişisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi
+Hakkında Yönetmelik](https://www.kvkk.gov.tr/Icerik/5441/KISISEL-VERILERIN-SILINMESI-YOK-EDILMESI-VEYA-ANONIM-HALE-GETIRILMESI-HAKKINDA-YONETMELIK)'te düzenlenir. Kayıtları ispat için ne kadar
+saklayacağınızı ve ne zaman sileceğinizi avukatınızla belirleyin.
 
 **Aydınlatma metnini değiştirince ne olur?**
 `noticeVersion` (rıza metinleri için `consentVersion`) değerini artırın.

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kvkk_consent/kvkk_consent.dart';
 
@@ -22,6 +25,37 @@ Future<KvkkConsentController> loaded(
   );
   await ctrl.load();
   return ctrl;
+}
+
+/// Holds each save until the test completes the matching completer.
+class ManualStore extends InMemoryConsentStore {
+  final pending = <Completer<void>>[];
+
+  @override
+  Future<void> save(List<ConsentRecord> records) async {
+    final c = Completer<void>();
+    pending.add(c);
+    await c.future;
+    await super.save(records);
+  }
+}
+
+/// Fails to load, like corrupted stored data.
+class BrokenStore extends InMemoryConsentStore {
+  bool broken = true;
+  int saves = 0;
+
+  @override
+  Future<List<ConsentRecord>> load() async {
+    if (broken) throw const FormatException('corrupted');
+    return super.load();
+  }
+
+  @override
+  Future<void> save(List<ConsentRecord> records) async {
+    saves++;
+    await super.save(records);
+  }
 }
 
 void main() {
@@ -104,4 +138,67 @@ void main() {
     expect(c2.history.first.at, DateTime.utc(2026, 1, 1));
     expect(c2.exportJson(), contains('"purposeId": "analytics"'));
   });
+
+  test('overlapping changes are saved in order, none lost', () async {
+    final store = ManualStore();
+    final c = await loaded(store);
+    final first = c.setConsent('marketing', true);
+    final second = c.setConsent('analytics', true);
+    await pumpEventQueue();
+    expect(store.pending, hasLength(1)); // second waits for the first
+
+    store.pending.single.complete();
+    await first;
+    await pumpEventQueue();
+    store.pending.last.complete();
+    await second;
+
+    expect(c.history, hasLength(2));
+    expect((await store.load()), hasLength(2));
+    expect(c.isGranted('marketing'), isTrue);
+    expect(c.isGranted('analytics'), isTrue);
+  });
+
+  test('a failed save does not block later saves', () async {
+    var fail = true;
+    final c = KvkkConsentController(
+      config: config(),
+      store: JsonStringConsentStore(
+        read: () async => null,
+        write: (_) async {
+          if (fail) throw Exception('disk full');
+        },
+      ),
+    );
+    await c.load();
+    await expectLater(c.acknowledgeNotice(), throwsException);
+    expect(c.history, isEmpty);
+    fail = false;
+    await c.acknowledgeNotice();
+    expect(c.history, hasLength(1));
+  });
+
+  test(
+    'a failed load is reported, blocks changes and can be retried',
+    () async {
+      final store = BrokenStore();
+      final c = KvkkConsentController(config: config(), store: store);
+      final reported = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      await c.load(); // does not throw
+      expect(c.isLoaded, isFalse);
+      expect(c.loadError, isA<FormatException>());
+      expect(reported, hasLength(1));
+      expect(c.acknowledgeNotice, throwsStateError);
+      expect(store.saves, 0); // stored data is never overwritten
+
+      store.broken = false;
+      await c.load();
+      expect(c.isLoaded, isTrue);
+      expect(c.loadError, isNull);
+    },
+  );
 }

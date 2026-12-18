@@ -9,7 +9,10 @@ import 'models.dart';
 /// persists every change through a [ConsentStore].
 ///
 /// Call [load] once before reading state or making changes. Listeners are
-/// notified after every successful change.
+/// notified after every successful change and after every load attempt.
+///
+/// Changes are saved one at a time in call order, so two quick calls (e.g.
+/// two switches toggled in a settings screen) never overwrite each other.
 class KvkkConsentController extends ChangeNotifier {
   /// Creates a controller for [config] that persists to [store].
   ///
@@ -30,19 +33,47 @@ class KvkkConsentController extends ChangeNotifier {
 
   final List<ConsentRecord> _records = [];
   bool _loaded = false;
+  Object? _loadError;
+  Future<void> _pending = Future.value();
 
-  /// Whether [load] has completed.
+  /// Whether [load] has completed successfully.
   bool get isLoaded => _loaded;
+
+  /// The exception from the last failed [load], or null.
+  ///
+  /// While set, [isLoaded] stays false and every change throws, so a store
+  /// that could not be read (e.g. corrupted data) is never overwritten with
+  /// an incomplete history. Call [load] again to retry.
+  Object? get loadError => _loadError;
 
   /// Full audit history, oldest first. Records are never edited or removed.
   List<ConsentRecord> get history => List.unmodifiable(_records);
 
   /// Loads all records from [store]. Must be called before any change.
+  ///
+  /// Does not throw on an [Exception] from the store: it sets [loadError],
+  /// reports the exception to [FlutterError] for logging and notifies
+  /// listeners, so `KvkkGate` can show a retry button.
   Future<void> load() async {
-    _records
-      ..clear()
-      ..addAll(await store.load());
-    _loaded = true;
+    try {
+      final loaded = await store.load();
+      _records
+        ..clear()
+        ..addAll(loaded);
+      _loaded = true;
+      _loadError = null;
+    } on Exception catch (e, st) {
+      _loaded = false;
+      _loadError = e;
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: st,
+          library: 'kvkk_consent',
+          context: ErrorDescription('while loading consent records'),
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -142,10 +173,18 @@ class KvkkConsentController extends ChangeNotifier {
     }
   }
 
-  Future<void> _append(List<ConsentRecord> records) async {
+  /// Queues [records] behind any save still in progress, so each save
+  /// starts from the history the previous one left.
+  Future<void> _append(List<ConsentRecord> records) {
     if (!_loaded) {
       throw StateError('Call load() before changing consent.');
     }
+    final result = _pending.then((_) => _save(records));
+    _pending = result.then((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  Future<void> _save(List<ConsentRecord> records) async {
     final next = [..._records, ...records];
     await store.save(next);
     _records

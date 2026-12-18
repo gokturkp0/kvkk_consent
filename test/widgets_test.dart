@@ -47,6 +47,17 @@ class FailingStore extends InMemoryConsentStore {
       throw Exception('disk full');
 }
 
+/// Fails to load until [broken] is cleared.
+class BrokenLoadStore extends InMemoryConsentStore {
+  bool broken = true;
+
+  @override
+  Future<List<ConsentRecord>> load() async {
+    if (broken) throw const FormatException('corrupted');
+    return super.load();
+  }
+}
+
 void main() {
   testWidgets('notice → consent (reject all) → home', (tester) async {
     deviceLanguage(tester, 'tr');
@@ -188,5 +199,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SwitchListTile), findsOneWidget);
     expect(c.history, hasLength(1)); // reading again records nothing new
+  });
+
+  testWidgets('a failed load shows an error and retries', (tester) async {
+    deviceLanguage(tester, 'tr');
+    final previous = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    addTearDown(() => FlutterError.onError = previous);
+    final store = BrokenLoadStore();
+    final c = controller(store);
+    await c.load();
+    await tester.pumpWidget(app(c));
+
+    expect(find.text(KvkkStrings.tr.loadError), findsOneWidget);
+    expect(find.text('AYDINLATMA'), findsNothing);
+
+    store.broken = false;
+    await tester.tap(find.text(KvkkStrings.tr.retry));
+    await tester.pumpAndSettle();
+    expect(find.text('AYDINLATMA'), findsOneWidget);
   });
 }

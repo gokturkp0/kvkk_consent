@@ -46,6 +46,9 @@ Bunlardan biri değişecekse önce kullanıcıya sor; her biri bir testle korunu
 7. **`ConsentPurpose.id` ve `ConsentRecord.toJson` anahtarları kalıcıdır.**
    Değiştirmek, kullanıcıların kayıtlı verisini bozar (breaking change).
 8. **Sıfır üçüncü taraf bağımlılık** (yalnızca Flutter SDK).
+9. **Okunamayan kayıtların üzerine yazılmaz.** `load()` başarısız olursa
+   (`loadError`) hiçbir değişiklik kaydedilmez; değişiklikler sırayla
+   kaydedilir, biri diğerini ezmez.
 
 ## Sık yapılan değişiklikler: nasıl
 - **Yeni dil:** `strings.dart` içine `static const xx = KvkkStrings(...)` ekle.
