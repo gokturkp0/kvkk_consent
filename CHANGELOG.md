@@ -14,6 +14,8 @@
   kendi `KvkkStrings` örneğini oluşturanlar bu iki alanı da doldurmalı.
 - README (TR/EN): Kurum'un "Açık Rıza" yayınına dayanan kaynak; "Rıza aldığımı
   nasıl ispatlarım?" ve "Kullanıcı verilerinin silinmesini isterse?" SSS'leri.
+- README (TR/EN): kurulum adımı düzeltildi; paket pub.dev'de yayımlanana kadar
+  GitHub'dan, sürüm etiketiyle kurulur.
 
 ## 0.1.0
 

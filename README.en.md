@@ -54,24 +54,19 @@ keeps the two steps apart.
 
 ## Installation
 
-```yaml
-dependencies:
-  kvkk_consent: ^0.2.0
-```
-
-or:
-
-```bash
-flutter pub add kvkk_consent
-```
-
-### Development version
+The package is not on pub.dev yet; for now, install it from GitHub. Add this
+to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
   kvkk_consent:
-    git: https://github.com/gokturkp0/kvkk_consent.git
+    git:
+      url: https://github.com/gokturkp0/kvkk_consent.git
+      ref: v0.2.0
 ```
+
+Then run `flutter pub get`. The `ref` line pins the version; use `ref: main`
+for the latest development state.
 
 ## Usage
 

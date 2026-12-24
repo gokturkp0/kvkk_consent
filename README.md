@@ -53,24 +53,19 @@ kutusuyla geçiştirir; bu paket iki adımı ayrı tutan hazır bir akış sunar
 
 ## Kurulum
 
-```yaml
-dependencies:
-  kvkk_consent: ^0.2.0
-```
-
-ya da:
-
-```bash
-flutter pub add kvkk_consent
-```
-
-### Geliştirme sürümü için
+Paket henüz pub.dev'de yayımlanmadı; şimdilik GitHub'dan kurulur.
+`pubspec.yaml` dosyanıza ekleyin:
 
 ```yaml
 dependencies:
   kvkk_consent:
-    git: https://github.com/gokturkp0/kvkk_consent.git
+    git:
+      url: https://github.com/gokturkp0/kvkk_consent.git
+      ref: v0.2.0
 ```
+
+Ardından `flutter pub get` çalıştırın. `ref` satırı sürümü sabitler; en güncel
+geliştirme hâli için `ref: main` yazın.
 
 ## Kullanım
 
